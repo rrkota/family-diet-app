@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-sage-50 text-sage-900 antialiased;
+  font-family: 'Outfit', 'DM Sans', system-ui, sans-serif;
+}

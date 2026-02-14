@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Diet — Weight Loss Together</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: #f6f7f6; color: #32362e; min-height: 100vh; padding: 16px; }
+    .container { max-width: 560px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+    .sub { font-size: 0.95rem; color: #657160; margin-bottom: 20px; }
+    .card { background: #fff; border-radius: 16px; border: 1px solid #e3e6e2; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 500; color: #42493d; margin-bottom: 4px; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid #c7cdc5; border-radius: 10px; font-size: 1rem; margin-bottom: 12px; }
+    input:focus { outline: none; border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.2); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { font-family: inherit; cursor: pointer; font-weight: 600; border: none; border-radius: 10px; padding: 12px 16px; font-size: 0.95rem; }
+    .btn-primary { background: #16a34a; color: #fff; width: 100%; }
+    .btn-primary:hover { background: #15803d; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #e3e6e2; color: #42493d; }
+    .btn-secondary:hover { background: #c7cdc5; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .nav { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .nav a { padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 500; text-decoration: none; background: #e3e6e2; color: #42493d; }
+    .nav a.active { background: #dcfce7; color: #166534; }
+    .member-list { list-style: none; }
+    .member-list li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .member-list li:last-child { border-bottom: none; }
+    .slot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .slot:last-child { border-bottom: none; }
+    .slot-time { font-weight: 600; color: #657160; font-size: 0.9rem; min-width: 70px; }
+    .slot-label { flex: 1; min-width: 0; }
+    .slot-btns { display: flex; gap: 4px; }
+    .slot-btns button { padding: 6px 10px; font-size: 0.8rem; }
+    .slot-btns button.done { background: #16a34a; color: #fff; }
+    .slot-btns button.missed { background: #fecaca; color: #b91c1c; }
+    .slot-btns button.skip { background: #e5e7eb; color: #4b5563; }
+    .slot-btns button.selected { box-shadow: 0 0 0 2px currentColor; }
+    .on-track { background: #dcfce7; border: 2px solid #86efac; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+    .off-track { background: #fef3c7; border: 2px solid #fcd34d; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; }
+    .tabs button { flex-shrink: 0; padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; background: #e3e6e2; color: #42493d; }
+    .tabs button.active { background: #16a34a; color: #fff; }
+    .weight-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .weight-table th, .weight-table td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    .weight-table th { font-weight: 600; color: #42493d; }
+    .link { color: #16a34a; font-weight: 500; text-decoration: underline; }
+    .small { font-size: 0.85rem; color: #657160; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav" id="nav"></nav>
+
+    <div id="page-welcome" class="page active">
+      <h1>Weight loss, together</h1>
+      <p class="sub">Register family members and create a group to follow one South Indian diet plan.</p>
+
+      <div class="card">
+        <h2>Add a family member</h2>
+        <form id="form-member">
+          <label>Name</label>
+          <input type="text" id="m-name" placeholder="e.g. Ravi" required>
+          <div class="row">
+            <div><label>Age</label><input type="number" id="m-age" min="1" max="120" required></div>
+            <div><label>Target weeks</label><input type="number" id="m-weeks" value="12" min="1"></div>
+          </div>
+          <div class="row">
+            <div><label>Current weight (kg)</label><input type="number" id="m-current" step="0.1" placeholder="82" required></div>
+            <div><label>Goal weight (kg)</label><input type="number" id="m-goal" step="0.1" placeholder="72" required></div>
+          </div>
+          <button type="submit" class="btn-primary">Add member</button>
+        </form>
+      </div>
+
+      <div class="card" id="card-members" style="display: none;">
+        <h2>Family members</h2>
+        <ul class="member-list" id="list-members"></ul>
+        <button type="button" class="btn-primary" id="btn-create-group" style="margin-top: 16px;">Create group & set diet plan</button>
+      </div>
+
+      <div class="card" id="card-open-group" style="display: none;">
+        <a href="#" class="link" id="link-open-group">Open my group →</a>
+      </div>
+    </div>
+
+    <div id="page-create" class="page">
+      <h1>Create your group</h1>
+      <p class="sub">Everyone in the group will follow the same South Indian diet plan.</p>
+      <div class="card">
+        <form id="form-group">
+          <label>Group name</label>
+          <input type="text" id="g-name" placeholder="e.g. Kota family" required>
+          <label style="margin-top: 12px;">Who is in this group?</label>
+          <div id="group-members-checkboxes"></div>
+          <button type="submit" class="btn-primary" style="margin-top: 16px;">Create group & start diet</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="page-dashboard" class="page">
+      <h1 id="d-group-name">My group</h1>
+      <p class="sub" id="d-date"></p>
+      <div id="d-tabs" class="tabs" style="display: none;"></div>
+      <div id="d-on-track" class="on-track" style="display: none;"></div>
+      <div class="card">
+        <h2>Today's menu — South Indian plan</h2>
+        <div id="d-slots"></div>
+      </div>
+      <div class="card">
+        <h2>Log for today</h2>
+        <div class="row">
+          <div>
+            <label>Calorie burn</label>
+            <input type="number" id="d-burn" min="0" placeholder="0">
+            <button type="button" class="btn-secondary" id="d-burn-save">Save</button>
+          </div>
+          <div>
+            <label>Water (glasses)</label>
+            <input type="number" id="d-water" min="0" max="20" placeholder="0">
+            <button type="button" class="btn-secondary" id="d-water-save">Save</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Weekly weight</h2>
+        <input type="number" id="d-weight" step="0.1" min="20" placeholder="Weight in kg" style="margin-bottom: 8px;">
+        <button type="button" class="btn-primary" id="d-weight-save">Log weight</button>
+        <p class="small"><a href="#" class="link" id="link-journey">View weight journey</a></p>
+      </div>
+    </div>
+
+    <div id="page-journey" class="page">
+      <h1>Weight journey</h1>
+      <p class="sub">Track progress toward your goal. Log weight on the Today page.</p>
+      <div id="j-content"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var STORAGE = 'family-diet-app-v1';
+      var today = new Date().toISOString().slice(0, 10);
+
+      var defaultPlan = [
+        { id: 's1', time: '6:30 AM', label: 'Wake up - Warm water with lemon', calories: 5 },
+        { id: 's2', time: '7:30 AM', label: '2 Idli with sambar + coconut chutney', calories: 180 },
+        { id: 's3', time: '9:00 AM', label: 'Black coffee or green tea (no sugar)', calories: 2 },
+        { id: 's4', time: '10:30 AM', label: '1 small fruit (apple / banana / papaya)', calories: 60 },
+        { id: 's5', time: '12:30 PM', label: '1 cup rice, sambar, vegetable curry, curd, salad', calories: 450 },
+        { id: 's6', time: '4:00 PM', label: 'Buttermilk or green tea, 2-3 almonds', calories: 50 },
+        { id: 's7', time: '7:00 PM', label: '2 small dosa or 2 roti with vegetable curry', calories: 350 },
+        { id: 's8', time: '8:30 PM', label: 'Turmeric milk (optional) or warm water', calories: 40 },
+        { id: 's9', time: '9:30 PM', label: 'Sleep time (7-8 hours)', calories: 0 }
+      ];
+      var targetCal = 1500;
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(STORAGE);
+          return raw ? JSON.parse(raw) : { members: [], groups: [], dayLogs: [], weightEntries: [], currentGroupId: null, currentMemberId: null };
+        } catch (e) { return { members: [], groups: [], dayLogs: [], weightEntries: [], currentGroupId: null, currentMemberId: null }; }
+      }
+
+      function save(data) {
+        try { localStorage.setItem(STORAGE, JSON.stringify(data)); } catch (e) {}
+      }
+
+      var data = load();
+
+      function getTodayLog(memberId) {
+        var log = data.dayLogs.find(function(l) { return l.date === today && l.memberId === memberId; });
+        if (log) return log;
+        return { date: today, memberId: memberId, slotStatus: {}, calorieBurn: 0, waterGlasses: 0 };
+      }
+
+      function setSlotStatus(memberId, slotId, status) {
+        var log = getTodayLog(memberId);
+        log.slotStatus[slotId] = status;
+        data.dayLogs = data.dayLogs.filter(function(l) { return !(l.date === today && l.memberId === memberId); });
+        data.dayLogs.push(log);
+        save(data);
+        renderDashboard();
+      }
+
+      function setCalorieBurn(memberId, burn) {
+        var log = getTodayLog(memberId);
+        log.calorieBurn = burn;
+        data.dayLogs = data.dayLogs.filter(function(l) { return !(l.date === today && l.memberId === memberId); });
+        data.dayLogs.push(log);
+        save(data);
+        renderDashboard();
+      }
+
+      function setWater(memberId, glasses) {
+        var log = getTodayLog(memberId);
+        log.waterGlasses = glasses;
+        data.dayLogs = data.dayLogs.filter(function(l) { return !(l.date === today && l.memberId === memberId); });
+        data.dayLogs.push(log);
+        save(data);
+        renderDashboard();
+      }
+
+      function addWeight(memberId, weightKg) {
+        data.weightEntries = data.weightEntries.filter(function(e) { return !(e.date === today && e.memberId === memberId); });
+        data.weightEntries.push({ date: today, memberId: memberId, weightKg: weightKg });
+        save(data);
+        document.getElementById('d-weight').value = '';
+        renderDashboard();
+      }
+
+      function showPage(id) {
+        document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+        var el = document.getElementById('page-' + id);
+        if (el) el.classList.add('active');
+        document.querySelectorAll('.nav a').forEach(function(a) { a.classList.remove('active'); if (a.dataset.page === id) a.classList.add('active'); });
+      }
+
+      function renderNav() {
+        var nav = document.getElementById('nav');
+        var html = '<a href="#" data-page="welcome" class="active">Home</a>';
+        if (data.groups.length > 0) {
+          html += ' <a href="#" data-page="dashboard">Today</a> <a href="#" data-page="journey">Journey</a>';
+        }
+        nav.innerHTML = html;
+        nav.querySelectorAll('a').forEach(function(a) {
+          a.addEventListener('click', function(e) { e.preventDefault(); showPage(a.dataset.page); if (a.dataset.page === 'dashboard') renderDashboard(); if (a.dataset.page === 'journey') renderJourney(); });
+        });
+      }
+
+      document.getElementById('form-member').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var name = document.getElementById('m-name').value.trim();
+        var age = parseInt(document.getElementById('m-age').value, 10);
+        var current = parseFloat(document.getElementById('m-current').value);
+        var goal = parseFloat(document.getElementById('m-goal').value);
+        var weeks = parseInt(document.getElementById('m-weeks').value, 10);
+        if (!name || isNaN(age) || isNaN(current) || isNaN(goal) || isNaN(weeks)) return;
+        data.members.push({ id: 'm-' + Date.now(), name: name, age: age, currentWeightKg: current, goalWeightKg: goal, targetWeeks: weeks, createdAt: new Date().toISOString() });
+        save(data);
+        document.getElementById('m-name').value = '';
+        document.getElementById('m-age').value = '';
+        document.getElementById('m-current').value = '';
+        document.getElementById('m-goal').value = '';
+        document.getElementById('m-weeks').value = '12';
+        renderWelcome();
+      });
+
+      function renderWelcome() {
+        var list = document.getElementById('list-members');
+        var cardMembers = document.getElementById('card-members');
+        var cardOpen = document.getElementById('card-open-group');
+        if (data.members.length > 0) {
+          cardMembers.style.display = 'block';
+          list.innerHTML = data.members.map(function(m) {
+            return '<li><span>' + m.name + '</span><span>' + m.currentWeightKg + ' → ' + m.goalWeightKg + ' kg in ' + m.targetWeeks + ' weeks</span></li>';
+          }).join('');
+        } else cardMembers.style.display = 'none';
+        if (data.groups.length > 0) cardOpen.style.display = 'block'; else cardOpen.style.display = 'none';
+        document.getElementById('btn-create-group').onclick = function() { showPage('create'); renderCreate(); };
+        document.getElementById('link-open-group').onclick = function(e) { e.preventDefault(); showPage('dashboard'); renderDashboard(); };
+      }
+
+      function renderCreate() {
+        var gName = document.getElementById('g-name');
+        if (data.groups.length > 0) gName.value = data.groups[0].name;
+        var div = document.getElementById('group-members-checkboxes');
+        div.innerHTML = data.members.map(function(m) {
+          return '<label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><input type="checkbox" value="' + m.id + '" checked> ' + m.name + ' (' + m.currentWeightKg + '→' + m.goalWeightKg + ' kg)</label>';
+        }).join('');
+      }
+
+      document.getElementById('form-group').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var name = document.getElementById('g-name').value.trim();
+        var ids = [];
+        document.getElementById('group-members-checkboxes').querySelectorAll('input:checked').forEach(function(cb) { ids.push(cb.value); });
+        if (!name || ids.length === 0) return;
+        var plan = defaultPlan.map(function(s) { return { id: s.id, time: s.time, label: s.label, calories: s.calories }; });
+        data.groups.push({ id: 'g-' + Date.now(), name: name, memberIds: ids, dietPlan: plan, dailyCalorieTarget: targetCal, createdAt: new Date().toISOString() });
+        data.currentGroupId = data.groups[data.groups.length - 1].id;
+        data.currentMemberId = ids[0];
+        save(data);
+        renderNav();
+        showPage('dashboard');
+        renderDashboard();
+      });
+
+      function getGroup() {
+        if (!data.currentGroupId) return null;
+        return data.groups.find(function(g) { return g.id === data.currentGroupId; }) || null;
+      }
+
+      function getMember(id) {
+        return data.members.find(function(m) { return m.id === id; });
+      }
+
+      function renderDashboard() {
+        var group = getGroup();
+        if (!group) { showPage('welcome'); renderWelcome(); return; }
+
+        document.getElementById('d-group-name').textContent = group.name;
+        document.getElementById('d-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+
+        var memberId = data.currentMemberId && group.memberIds.indexOf(data.currentMemberId) >= 0 ? data.currentMemberId : group.memberIds[0];
+        data.currentMemberId = memberId;
+        var member = getMember(memberId);
+        var log = getTodayLog(memberId);
+
+        if (group.memberIds.length > 1) {
+          var tabs = document.getElementById('d-tabs');
+          tabs.style.display = 'flex';
+          tabs.innerHTML = group.memberIds.map(function(mid) {
+            var m = getMember(mid);
+            return '<button type="button" data-id="' + mid + '" class="' + (mid === memberId ? 'active' : '') + '">' + (m ? m.name : '') + '</button>';
+          }).join('');
+          tabs.querySelectorAll('button').forEach(function(btn) {
+            btn.onclick = function() { data.currentMemberId = btn.dataset.id; save(data); renderDashboard(); };
+          });
+        } else document.getElementById('d-tabs').style.display = 'none';
+
+        var consumed = 0;
+        group.dietPlan.forEach(function(slot) {
+          if (log.slotStatus[slot.id] === 'followed') consumed += slot.calories || 0;
+        });
+        var burn = log.calorieBurn || 0;
+        var net = consumed - burn;
+        var onTrack = net <= targetCal + 100 && net >= targetCal - 200;
+        var trackEl = document.getElementById('d-on-track');
+        trackEl.style.display = 'block';
+        trackEl.className = onTrack ? 'on-track' : 'off-track';
+        trackEl.textContent = (onTrack ? "You're on track today. " : 'Adjust to stay on track. ') + consumed + ' kcal in / ' + burn + ' burn → net ' + net + ' (target ~' + targetCal + ')';
+
+        var slotsEl = document.getElementById('d-slots');
+        slotsEl.innerHTML = group.dietPlan.map(function(slot) {
+          var st = log.slotStatus[slot.id];
+          return '<div class="slot" data-slot-id="' + slot.id + '"><span class="slot-time">' + slot.time + '</span><span class="slot-label">' + slot.label + (slot.calories ? ' <small>(' + slot.calories + ' kcal)</small>' : '') + '</span><div class="slot-btns">' +
+            ['followed', 'not-followed', 'skipped'].map(function(s) {
+              return '<button type="button" class="' + (s === 'followed' ? 'done' : s === 'not-followed' ? 'missed' : 'skip') + (st === s ? ' selected' : '') + '" data-status="' + s + '">' + (s === 'followed' ? 'Done' : s === 'not-followed' ? 'Missed' : 'Skip') + '</button>';
+            }).join('') + '</div></div>';
+        }).join('');
+        slotsEl.querySelectorAll('.slot-btns button').forEach(function(btn) {
+          btn.onclick = function() {
+            var slotId = btn.closest('.slot').dataset.slotId;
+            if (slotId) setSlotStatus(memberId, slotId, btn.dataset.status);
+          };
+        });
+
+        document.getElementById('d-burn').value = log.calorieBurn || '';
+        document.getElementById('d-water').value = log.waterGlasses != null ? log.waterGlasses : '';
+        document.getElementById('d-burn-save').onclick = function() {
+          var v = parseInt(document.getElementById('d-burn').value, 10);
+          if (!isNaN(v) && v >= 0) setCalorieBurn(memberId, v);
+        };
+        document.getElementById('d-water-save').onclick = function() {
+          var v = parseInt(document.getElementById('d-water').value, 10);
+          if (!isNaN(v) && v >= 0) setWater(memberId, v);
+        };
+        document.getElementById('d-weight-save').onclick = function() {
+          var v = parseFloat(document.getElementById('d-weight').value);
+          if (!isNaN(v) && v > 0) addWeight(memberId, v);
+        };
+        document.getElementById('link-journey').onclick = function(e) { e.preventDefault(); showPage('journey'); renderJourney(); };
+      }
+
+      function renderJourney() {
+        var group = getGroup();
+        var content = document.getElementById('j-content');
+        if (!group) { content.innerHTML = '<p>No group yet.</p>'; return; }
+
+        var html = '';
+        group.memberIds.forEach(function(mid) {
+          var m = getMember(mid);
+          if (!m) return;
+          var entries = data.weightEntries.filter(function(e) { return e.memberId === mid; }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+          html += '<div class="card"><h2>' + m.name + '</h2><p class="small">Goal: ' + m.goalWeightKg + ' kg</p>';
+          if (entries.length === 0) html += '<p class="small">No weight entries yet. Log on Today page.</p>';
+          else {
+            html += '<table class="weight-table"><thead><tr><th>Date</th><th>Weight (kg)</th></tr></thead><tbody>';
+            entries.forEach(function(e) {
+              html += '<tr><td>' + new Date(e.date).toLocaleDateString() + '</td><td>' + e.weightKg + '</td></tr>';
+            });
+            html += '</tbody></table>';
+          }
+          html += '</div>';
+        });
+        content.innerHTML = html || '<p>No members.</p>';
+      }
+
+      document.getElementById('nav').addEventListener('click', function(e) {
+        var a = e.target.closest('a');
+        if (a && a.dataset.page) { e.preventDefault(); showPage(a.dataset.page); if (a.dataset.page === 'dashboard') renderDashboard(); if (a.dataset.page === 'journey') renderJourney(); }
+      });
+
+      renderNav();
+      renderWelcome();
+    })();
+  </script>
+</body>
+</html>
